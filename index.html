@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scripture Journey 📜</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parchment: #fdf6e3;
+  --parchment-dark: #f0e6c8;
+  --ink: #2c1a0e;
+  --ink-light: #5c3d2e;
+  --gold: #c9a84c;
+  --gold-bright: #f0c040;
+  --gold-glow: rgba(201,168,76,0.4);
+  --genesis: #1b5e20;
+  --genesis-l: #e8f5e9;
+  --genesis-m: #388e3c;
+  --exodus: #b45309;
+  --exodus-l: #fff8e1;
+  --exodus-m: #f59e0b;
+  --leviticus: #1a237e;
+  --leviticus-l: #e8eaf6;
+  --leviticus-m: #3949ab;
+  --streak: #e53935;
+  --streak-l: #ffebee;
+  --bg1: #0f0c29;
+  --bg2: #302b63;
+  --bg3: #24243e;
+  --card-bg: rgba(253,246,227,0.97);
+  --glass: rgba(255,255,255,0.06);
+  --border: rgba(201,168,76,0.3);
+  --shadow: 0 8px 32px rgba(0,0,0,0.35);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow-x:hidden;}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
+  min-height:100vh;
+  color: var(--ink);
+}
+
+/* ── STARFIELD ── */
+#starfield{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.star{position:absolute;background:#fff;border-radius:50%;animation:tw var(--d,3s) ease-in-out infinite;}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(1);}50%{opacity:.9;transform:scale(1.5);}}
+
+/* ── SCREENS ── */
+.screen{display:none;position:relative;z-index:1;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ══════════════════════════════════
+   LOGIN SCREEN
+══════════════════════════════════ */
+#screen-login{align-items:center;justify-content:center;padding:24px;}
+.login-box{
+  background: var(--card-bg);
+  border-radius:28px;
+  padding:40px 36px;
+  max-width:440px;width:100%;
+  box-shadow: var(--shadow), 0 0 60px rgba(201,168,76,0.15);
+  border:2px solid var(--border);
+  text-align:center;
+  animation:riseUp .6s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes riseUp{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:translateY(0);}}
+.login-emblem{font-size:64px;margin-bottom:12px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.login-title{font-family:'Cinzel',serif;font-size:1.7rem;color:var(--ink);font-weight:700;margin-bottom:4px;}
+.login-sub{font-size:13px;color:var(--ink-light);font-weight:700;margin-bottom:28px;letter-spacing:.5px;}
+.book-badges{display:flex;justify-content:center;gap:10px;margin-bottom:28px;}
+.book-badge{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:800;letter-spacing:.5px;}
+.bb-gen{background:var(--genesis-l);color:var(--genesis);}
+.bb-exo{background:var(--exodus-l);color:var(--exodus);}
+.bb-lev{background:var(--leviticus-l);color:var(--leviticus);}
+.field-label{font-size:13px;font-weight:800;color:var(--ink-light);text-align:left;margin-bottom:6px;letter-spacing:.3px;}
+.text-input{
+  width:100%;border:3px solid var(--parchment-dark);border-radius:14px;
+  padding:13px 16px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:700;
+  color:var(--ink);background:var(--parchment);outline:none;
+  transition:border-color .2s;margin-bottom:18px;
+}
+.text-input:focus{border-color:var(--gold);}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  border:none;border-radius:50px;padding:13px 28px;
+  font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;
+  cursor:pointer;transition:all .2s;letter-spacing:.3px;
+}
+.btn:hover{transform:translateY(-2px);}
+.btn:active{transform:translateY(0) scale(.97);}
+.btn-gold{background:linear-gradient(135deg,#f0c040,#c9a84c);color:var(--ink);box-shadow:0 5px 18px var(--gold-glow);}
+.btn-full{width:100%;justify-content:center;}
+.divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:#bbb;font-size:12px;font-weight:700;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#ddd;}
+.btn-ghost{background:transparent;border:2px solid var(--gold);color:var(--ink-light);}
+
+/* ══════════════════════════════════
+   MAIN APP
+══════════════════════════════════ */
+#screen-app{flex-direction:column;}
+
+/* Top bar */
+.top-bar{
+  background:rgba(15,12,41,.95);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.top-bar-title{font-family:'Cinzel',serif;font-size:14px;color:var(--gold);font-weight:700;letter-spacing:1px;}
+.top-bar-student{font-size:13px;color:rgba(255,255,255,.8);font-weight:700;display:flex;align-items:center;gap:8px;}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#f0c040,#c9a84c);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:var(--ink);}
+.top-stats{display:flex;gap:10px;}
+.top-stat{display:flex;align-items:center;gap:5px;color:rgba(255,255,255,.8);font-size:13px;font-weight:800;}
+.top-stat .icon{font-size:16px;}
+
+/* Tab nav — JOURNEY FIRST */
+.tab-nav{
+  display:flex;
+  background:rgba(0,0,0,.4);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:57px;z-index:99;
+  overflow-x:auto;
+}
+.tab-nav::-webkit-scrollbar{display:none;}
+.tab-btn{
+  flex:1;min-width:72px;
+  padding:12px 6px 10px;
+  background:transparent;border:none;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;
+  color:rgba(255,255,255,.5);cursor:pointer;
+  transition:all .2s;border-bottom:3px solid transparent;
+  letter-spacing:.3px;
+}
+.tab-btn .ti{font-size:20px;}
+.tab-btn.active{color:var(--gold-bright);border-bottom-color:var(--gold-bright);}
+.tab-btn:hover:not(.active){color:rgba(255,255,255,.8);}
+
+/* Panels */
+.panel{display:none;flex:1;overflow-y:auto;padding:16px;}
+.panel.active{display:block;animation:fadeUp .35s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* Cards */
+.card{
+  background:var(--card-bg);
+  border-radius:22px;
+  padding:20px;
+  margin-bottom:16px;
+  box-shadow:var(--shadow);
+  border:1.5px solid rgba(201,168,76,.25);
+  position:relative;overflow:hidden;
+}
+.card-accent{position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent,var(--gold));}
+.card-title{
+  font-family:'Cinzel',serif;font-size:1.05rem;font-weight:700;
+  color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.card-title .badge{font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;margin-left:auto;}
+
+/* ══ JOURNEY TAB ══ */
+.book-header{
+  border-radius:18px;padding:18px 20px;margin-bottom:14px;
+  display:flex;align-items:center;gap:14px;cursor:pointer;
+  transition:transform .2s;border:2px solid transparent;
+}
+.book-header:hover{transform:translateX(4px);}
+.book-icon{font-size:36px;}
+.book-info{flex:1;}
+.book-name{font-family:'Cinzel',serif;font-size:1.1rem;font-weight:700;}
+.book-prog-bar{height:8px;background:rgba(0,0,0,.12);border-radius:4px;margin-top:6px;overflow:hidden;}
+.book-prog-fill{height:100%;border-radius:4px;transition:width .6s ease;}
+.book-prog-text{font-size:12px;font-weight:800;margin-top:4px;}
+.chapters-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));
+  gap:8px;margin-bottom:18px;
+  animation:fadeUp .3s ease;
+}
+.ch-btn{
+  aspect-ratio:1;border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:2px solid #e0d5c0;background:var(--parchment);
+  cursor:pointer;transition:all .2s;gap:2px;
+  font-family:'Nunito',sans-serif;
+}
+.ch-btn .ch-num{font-size:15px;font-weight:900;color:var(--ink);}
+.ch-btn .ch-ico{font-size:11px;}
+.ch-btn:hover{transform:scale(1.08);z-index:2;}
+.ch-btn.read{border-color:var(--bcolor);background:var(--blight);}
+.ch-btn.quizzed{border-color:var(--bcolor);background:var(--blight);box-shadow:0 0 0 2px var(--bcolor);}
+.ch-btn.active-ch{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow);}
+
+/* ══ READ TAB ══ */
+.chapter-selector{
+  display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;
+}
+.select-book{
+  flex:1;min-width:130px;padding:10px 14px;
+  border:2px solid var(--parchment-dark);border-radius:12px;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;
+  background:var(--parchment);color:var(--ink);outline:none;cursor:pointer;
+}
+.select-book:focus{border-color:var(--gold);}
+.ch-nav{display:flex;gap:8px;align-items:center;}
+.nav-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--parchment-dark);border:2px solid var(--parchment-dark);
+  font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;font-family:'Nunito',sans-serif;font-weight:800;
+}
+.nav-btn:hover{background:var(--gold);border-color:var(--gold);}
+.ch-label{font-family:'Cinzel',serif;font-size:14px;font-weight:600;color:var(--ink-light);min-width:90px;text-align:center;}
+.story-box{
+  background:var(--parchment);border-radius:16px;
+  padding:20px;min-height:140px;
+  font-size:15px;line-height:1.85;color:var(--ink);
+  border:2px dashed var(--parchment-dark);
+  position:relative;
+}
+.story-box.loading::after{
+  content:'';position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:36px;height:36px;border:4px solid var(--gold);
+  border-top-color:transparent;border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+.read-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.btn-genesis{background:linear-gradient(135deg,#66bb6a,var(--genesis-m));color:#fff;box-shadow:0 4px 14px rgba(27,94,32,.3);}
+.btn-exodus{background:linear-gradient(135deg,#ffb74d,var(--exodus));color:#fff;box-shadow:0 4px 14px rgba(180,83,9,.3);}
+.btn-leviticus{background:linear-gradient(135deg,#7986cb,var(--leviticus-m));color:#fff;box-shadow:0 4px 14px rgba(26,35,126,.3);}
+.read-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:20px;
+  font-size:13px;font-weight:800;
+  background:#e8f5e9;color:var(--genesis);
+  margin-top:12px;
+}
+
+/* ══ QUIZ TAB ══ */
+.quiz-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.quiz-q{font-size:16px;font-weight:800;color:var(--ink);line-height:1.5;margin-bottom:16px;}
+.quiz-opts{display:flex;flex-direction:column;gap:10px;}
+.quiz-opt{
+  background:var(--parchment);border:2.5px solid var(--parchment-dark);
+  border-radius:14px;padding:12px 16px;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;
+  color:var(--ink);text-align:left;cursor:pointer;transition:all .2s;
+}
+.quiz-opt:hover:not(:disabled){transform:translateX(6px);border-color:var(--gold);}
+.quiz-opt.correct{background:#e8f5e9;border-color:var(--genesis-m);color:var(--genesis);}
+.quiz-opt.wrong{background:#ffebee;border-color:#e53935;color:#c62828;}
+.quiz-opt:disabled{cursor:default;}
+.quiz-fb{
+  margin-top:14px;padding:12px 16px;border-radius:14px;
+  font-size:14px;font-weight:700;display:none;
+}
+.quiz-fb.show{display:block;}
+.quiz-fb.correct{background:#e8f5e9;color:var(--genesis);border:2px solid var(--genesis-m);}
+.quiz-fb.wrong{background:#ffebee;color:#c62828;border:2px solid #e53935;}
+.score-line{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.score-dot{width:12px;height:12px;border-radius:50%;background:#ddd;}
+.score-dot.done.correct{background:var(--genesis-m);}
+.score-dot.done.wrong{background:#e53935;}
+
+/* ══ AWARDS TAB ══ */
+.awards-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.award-card{
+  background:var(--card-bg);border-radius:18px;padding:18px;
+  box-shadow:var(--shadow);border:1.5px solid rgba(201,168,76,.25);
+  text-align:center;
+}
+.award-icon{font-size:44px;margin-bottom:8px;}
+.award-label{font-family:'Cinzel',serif;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+.award-value{font-size:28px;font-weight:900;color:var(--ink);}
+.award-sub{font-size:11px;color:var(--ink-light);font-weight:700;margin-top:2px;}
+
+/* Streak calendar */
+.streak-calendar{display:flex;gap:6px;margin-top:12px;justify-content:center;flex-wrap:wrap;}
+.streak-day{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;
+}
+.streak-day .sd-label{font-size:9px;font-weight:800;color:var(--ink-light);}
+.streak-day .sd-dot{width:10px;height:10px;border-radius:50%;}
+.streak-day.filled{background:var(--streak-l);}
+.streak-day.filled .sd-dot{background:var(--streak);}
+.streak-day.empty .sd-dot{background:#ddd;}
+
+/* Streak tier badge */
+.streak-tier{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 20px;border-radius:20px;
+  background:var(--streak-l);color:var(--streak);
+  font-weight:800;font-size:14px;margin-top:12px;
+}
+
+/* Star tiers */
+.star-tier-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.star-tier{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;border-radius:14px;
+  background:var(--parchment);border:2px solid var(--parchment-dark);
+}
+.star-tier.achieved{background:#fff8e1;border-color:var(--gold);}
+.star-tier .tier-icon{font-size:28px;width:36px;text-align:center;}
+.star-tier .tier-info{flex:1;}
+.star-tier .tier-name{font-family:'Cinzel',serif;font-size:13px;font-weight:700;}
+.star-tier .tier-req{font-size:12px;color:var(--ink-light);font-weight:700;}
+.star-tier .tier-check{font-size:20px;color:var(--gold);}
+
+/* Badges */
+.badges-row{display:flex;flex-wrap:wrap;gap:10px;}
+.badge-item{
+  background:var(--parchment);border:2px solid var(--parchment-dark);
+  border-radius:14px;padding:10px 14px;text-align:center;min-width:80px;
+}
+.badge-item.earned{background:#fff8e1;border-color:var(--gold);}
+.badge-item.locked{opacity:.4;}
+.badge-item .bi-icon{font-size:28px;margin-bottom:4px;}
+.badge-item .bi-name{font-size:10px;font-weight:800;color:var(--ink);}
+
+/* ══ ADMIN SCREEN ══ */
+#screen-admin{align-items:center;justify-content:flex-start;padding:0;}
+.admin-bar{
+  width:100%;background:rgba(15,12,41,.97);
+  padding:16px 20px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:100;
+}
+.admin-title{font-family:'Cinzel',serif;color:var(--gold);font-size:1.1rem;font-weight:700;}
+.admin-body{width:100%;max-width:900px;margin:0 auto;padding:20px 16px 60px;}
+.student-table{width:100%;border-collapse:collapse;margin-bottom:20px;}
+.student-table th{
+  background:rgba(201,168,76,.15);
+  font-family:'Cinzel',serif;font-size:12px;font-weight:700;
+  color:var(--gold);padding:12px 14px;text-align:left;
+  border-bottom:2px solid var(--border);
+}
+.student-table td{
+  padding:12px 14px;border-bottom:1px solid rgba(201,168,76,.15);
+  font-size:13px;font-weight:700;color:rgba(255,255,255,.85);
+  vertical-align:middle;
+}
+.student-table tr:hover td{background:rgba(201,168,76,.07);cursor:pointer;}
+.prog-mini{height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;margin-top:4px;min-width:80px;}
+.prog-mini-fill{height:100%;background:var(--gold);border-radius:4px;}
+.tag-pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:800;}
+
+/* Student detail modal */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);
+  z-index:200;display:flex;align-items:center;justify-content:center;
+  padding:20px;
+}
+.modal{
+  background:var(--card-bg);border-radius:24px;
+  padding:28px;max-width:560px;width:100%;
+  max-height:85vh;overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+  border:2px solid var(--gold);
+  animation:riseUp .3s ease;
+}
+.modal-title{font-family:'Cinzel',serif;font-size:1.2rem;font-weight:700;color:var(--ink);margin-bottom:18px;}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;}
+.stat-box{background:var(--parchment);border-radius:12px;padding:12px;text-align:center;border:1.5px solid var(--parchment-dark);}
+.stat-box .sv{font-size:22px;font-weight:900;color:var(--ink);}
+.stat-box .sl{font-size:11px;font-weight:800;color:var(--ink-light);margin-top:2px;}
+.book-progress-detail{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.bpd-row{display:flex;align-items:center;gap:10px;}
+.bpd-name{font-family:'Cinzel',serif;font-size:12px;font-weight:700;width:70px;}
+.bpd-bar{flex:1;height:10px;background:var(--parchment-dark);border-radius:5px;overflow:hidden;}
+.bpd-fill{height:100%;border-radius:5px;}
+.bpd-pct{font-size:12px;font-weight:800;width:36px;text-align:right;}
+.activity-log{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;}
+.act-item{background:var(--parchment);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--ink-light);display:flex;gap:8px;align-items:center;}
+
+/* CELEBRATION */
+.celebration{
+  position:fixed;inset:0;z-index:999;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .3s;
+}
+.celebration.show{opacity:1;}
+.cel-box{
+  background:var(--parchment);border-radius:28px;
+  padding:36px 48px;text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.4);
+  border:3px solid var(--gold);
+  transform:scale(.7);transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;
+}
+.celebration.show .cel-box{transform:scale(1);pointer-events:all;}
+.cel-emoji{font-size:56px;margin-bottom:10px;}
+.cel-title{font-family:'Cinzel',serif;font-size:1.6rem;font-weight:700;color:var(--ink);margin-bottom:6px;}
+.cel-sub{font-size:14px;color:var(--ink-light);font-weight:700;margin-bottom:20px;}
+.confetti{position:fixed;pointer-events:none;z-index:1000;animation:cfall 1.8s ease forwards;}
+@keyframes cfall{from{opacity:1;transform:translateY(-20px) rotate(0deg);}to{opacity:0;transform:translateY(110vh) rotate(800deg);}}
+</style>
+</head>
+<body>
+<div id="starfield"></div>
+
+<!-- ══════════ LOGIN SCREEN ══════════ -->
+<div class="screen active" id="screen-login">
+  <div class="login-box">
+    <div class="login-emblem">📜</div>
+    <div class="login-title">Scripture Journey</div>
+    <div class="login-sub">NRSV • Genesis · Exodus · Leviticus</div>
+    <div class="book-badges">
+      <span class="book-badge bb-gen">🌿 Genesis</span>
+      <span class="book-badge bb-exo">🔥 Exodus</span>
+      <span class="book-badge bb-lev">📿 Leviticus</span>
+    </div>
+    <div class="field-label">Your Name</div>
+    <input class="text-input" id="login-name" placeholder="Enter your name…" maxlength="40" onkeydown="if(event.key==='Enter')startApp()">
+    <button class="btn btn-gold btn-full" onclick="startApp()">✨ Begin My Journey</button>
+    <div class="divider">or</div>
+    <button class="btn btn-ghost btn-full" onclick="showAdminLogin()">🔐 Admin Access</button>
+
+    <!-- Admin password sub-form (hidden) -->
+    <div id="admin-form" style="display:none; margin-top:16px;">
+      <div class="field-label">Admin Password</div>
+      <input class="text-input" id="admin-pass" type="password" placeholder="Enter password…" onkeydown="if(event.key==='Enter')checkAdmin()">
+      <button class="btn btn-gold btn-full" onclick="checkAdmin()">🔓 Enter Admin Panel</button>
+    </div>
+    <div id="login-error" style="color:#c62828;font-size:13px;font-weight:700;margin-top:10px;display:none;"></div>
+  </div>
+</div>
+
+<!-- ══════════ MAIN APP ══════════ -->
+<div class="screen" id="screen-app">
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div class="top-bar-title">📜 Scripture Journey</div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="top-stats">
+        <div class="top-stat"><span class="icon">🔥</span><span id="tb-streak">0</span></div>
+        <div class="top-stat"><span class="icon">⭐</span><span id="tb-stars">0</span></div>
+      </div>
+      <div class="top-bar-student">
+        <div class="avatar" id="tb-avatar">?</div>
+        <span id="tb-name">Student</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab nav — Journey FIRST -->
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="journey" onclick="switchTab('journey')">
+      <span class="ti">🗺️</span>JOURNEY
+    </button>
+    <button class="tab-btn" data-tab="read" onclick="switchTab('read')">
+      <span class="ti">📖</span>READ
+    </button>
+    <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">
+      <span class="ti">🧩</span>QUIZ
+    </button>
+    <button class="tab-btn" data-tab="awards" onclick="switchTab('awards')">
+      <span class="ti">🏆</span>AWARDS
+    </button>
+  </div>
+
+  <!-- ───── JOURNEY PANEL ───── -->
+  <div class="panel active" id="panel-journey">
+
+    <!-- Genesis -->
+    <div class="card" style="--accent:#388e3c;">
+      <div class="card-accent"></div>
+      <div class="book-header" style="background:var(--genesis-l);" onclick="toggleBook('genesis')">
+        <div class="book-icon">🌿</div>
+        <div class="book-info">
+          <div class="book-name" style="color:var(--genesis);">Genesis</div>
+          <div class="book-prog-text" style="color:var(--genesis-m);" id="gen-prog-text">0 of 50 chapters</div>
+          <div class="book-prog-bar"><div class="book-prog-fill" id="gen-prog-fill" style="background:var(--genesis-m);width:0%;"></div></div>
+        </div>
+        <div style="font-size:20px;color:var(--genesis-m);" id="gen-arrow">▶</div>
+      </div>
+      <div id="grid-genesis" style="display:none;">
+        <div class="chapters-grid" id="chgrid-genesis"></div>
+      </div>
+    </div>
+
+    <!-- Exodus -->
+    <div class="card" style="--accent:#f59e0b;">
+      <div class="card-accent"></div>
+      <div class="book-header" style="background:var(--exodus-l);" onclick="toggleBook('exodus')">
+        <div class="book-icon">🔥</div>
+        <div class="book-info">
+          <div class="book-name" style="color:var(--exodus);">Exodus</div>
+          <div class="book-prog-text" style="color:var(--exodus-m);" id="exo-prog-text">0 of 40 chapters</div>
+          <div class="book-prog-bar"><div class="book-prog-fill" id="exo-prog-fill" style="background:var(--exodus-m);width:0%;"></div></div>
+        </div>
+        <div style="font-size:20px;color:var(--exodus-m);" id="exo-arrow">▶</div>
+      </div>
+      <div id="grid-exodus" style="display:none;">
+        <div class="chapters-grid" id="chgrid-exodus"></div>
+      </div>
+    </div>
+
+    <!-- Leviticus -->
+    <div class="card" style="--accent:#3949ab;">
+      <div class="card-accent"></div>
+      <div class="book-header" style="background:var(--leviticus-l);" onclick="toggleBook('leviticus')">
+        <div class="book-icon">📿</div>
+        <div class="book-info">
+          <div class="book-name" style="color:var(--leviticus);">Leviticus</div>
+          <div class="book-prog-text" style="color:var(--leviticus-m);" id="lev-prog-text">0 of 27 chapters</div>
+          <div class="book-prog-bar"><div class="book-prog-fill" id="lev-prog-fill" style="background:var(--leviticus-m);width:0%;"></div></div>
+        </div>
+        <div style="font-size:20px;color:var(--leviticus-m);" id="lev-arrow">▶</div>
+      </div>
+      <div id="grid-leviticus" style="display:none;">
+        <div class="chapters-grid" id="chgrid-leviticus"></div>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="card">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--ink-light);">
+        <span>⬜ Not read</span>
+        <span style="color:var(--genesis);">📗 Read</span>
+        <span style="color:var(--gold);">⭐ Read + Quizzed</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───── READ PANEL ───── -->
+  <div class="panel" id="panel-read">
+    <div class="card" style="--accent:var(--gold);">
+      <div class="card-accent"></div>
+      <div class="card-title">📖 Read a Chapter</div>
+      <div class="chapter-selector">
+        <select class="select-book" id="read-book" onchange="onReadBookChange()">
+          <option value="genesis">🌿 Genesis</option>
+          <option value="exodus">🔥 Exodus</option>
+          <option value="leviticus">📿 Leviticus</option>
+        </select>
+        <div class="ch-nav">
+          <button class="nav-btn" onclick="changeChapter(-1)">‹</button>
+          <div class="ch-label" id="read-ch-label">Chapter 1</div>
+          <button class="nav-btn" onclick="changeChapter(1)">›</button>
+        </div>
+      </div>
+
+      <div id="ch-title-display" style="font-family:'Cinzel',serif;font-size:14px;color:var(--ink-light);margin-bottom:12px;font-weight:600;"></div>
+
+      <div class="story-box" id="story-box">
+        <span style="color:#bbb;font-weight:700;">Press "Read This Chapter" to load the story summary and key verses from the NRSV Bible!</span>
+      </div>
+
+      <div id="read-badge-row" style="display:none;">
+        <div class="read-badge" id="read-badge-content">✅ Chapter read!</div>
+      </div>
+
+      <div class="read-actions">
+        <button class="btn btn-gold" onclick="loadChapterSummary()" id="read-load-btn">📖 Read This Chapter</button>
+        <button class="btn btn-genesis" onclick="markRead()" id="mark-read-btn" style="display:none;">✅ Mark as Read (+2⭐)</button>
+        <button class="btn" style="background:#6c63ff;color:#fff;box-shadow:0 4px 14px rgba(108,99,255,.35);" onclick="goToQuiz()" id="go-quiz-btn" style="display:none;">🧩 Take Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───── QUIZ PANEL ───── -->
+  <div class="panel" id="panel-quiz">
+    <div class="card" style="--accent:#6c63ff;">
+      <div class="card-accent"></div>
+      <div class="card-title">🧩 Chapter Quiz</div>
+      <div class="chapter-selector">
+        <select class="select-book" id="quiz-book">
+          <option value="genesis">🌿 Genesis</option>
+          <option value="exodus">🔥 Exodus</option>
+          <option value="leviticus">📿 Leviticus</option>
+        </select>
+        <div class="ch-nav">
+          <button class="nav-btn" onclick="changeQuizChapter(-1)">‹</button>
+          <div class="ch-label" id="quiz-ch-label">Chapter 1</div>
+          <button class="nav-btn" onclick="changeQuizChapter(1)">›</button>
+        </div>
+      </div>
+      <button class="btn btn-gold btn-full" onclick="startQuiz()" id="quiz-start-btn" style="margin-bottom:14px;">🎯 Start Quiz</button>
+      <div id="quiz-area">
+        <div style="text-align:center;padding:30px;color:var(--ink-light);font-weight:700;">
+          <div style="font-size:40px;margin-bottom:10px;">🎯</div>
+          Select a chapter and press Start Quiz!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───── AWARDS PANEL ───── -->
+  <div class="panel" id="panel-awards">
+
+    <!-- Big stats -->
+    <div class="awards-grid">
+      <div class="award-card">
+        <div class="award-icon">🔥</div>
+        <div class="award-label">Current Streak</div>
+        <div class="award-value" id="aw-streak">0</div>
+        <div class="award-sub">days in a row</div>
+      </div>
+      <div class="award-card">
+        <div class="award-icon">⭐</div>
+        <div class="award-label">Stars Earned</div>
+        <div class="award-value" id="aw-stars">0</div>
+        <div class="award-sub">from quizzes</div>
+      </div>
+    </div>
+
+    <!-- Streak card -->
+    <div class="card" style="--accent:#e53935;">
+      <div class="card-accent"></div>
+      <div class="card-title">🔥 Reading Streak
+        <span class="badge" id="streak-badge-pill" style="background:var(--streak-l);color:var(--streak);">— —</span>
+      </div>
+      <div style="font-size:13px;font-weight:700;color:var(--ink-light);margin-bottom:12px;">Read at least 1 chapter each day to keep your streak alive!</div>
+      <div style="font-family:'Cinzel',serif;font-size:12px;font-weight:700;color:var(--ink-light);margin-bottom:8px;text-align:center;">Last 7 Days</div>
+      <div class="streak-calendar" id="streak-calendar"></div>
+      <div style="text-align:center;">
+        <div class="streak-tier" id="streak-tier-display">🌱 Seedling — Keep going!</div>
+      </div>
+
+      <!-- Streak milestones -->
+      <div style="margin-top:16px;font-family:'Cinzel',serif;font-size:12px;font-weight:700;color:var(--ink-light);margin-bottom:10px;">STREAK MILESTONES</div>
+      <div class="star-tier-list" id="streak-milestones"></div>
+    </div>
+
+    <!-- Stars card -->
+    <div class="card" style="--accent:var(--gold);">
+      <div class="card-accent"></div>
+      <div class="card-title">⭐ Star Collection
+        <span class="badge" id="star-badge-pill" style="background:#fff8e1;color:var(--exodus);">— —</span>
+      </div>
+      <div style="font-size:13px;font-weight:700;color:var(--ink-light);margin-bottom:12px;">Earn stars by answering quiz questions correctly! Each correct answer = 1 ⭐</div>
+      <div class="star-tier-list" id="star-tiers"></div>
+    </div>
+
+    <!-- Badges -->
+    <div class="card" style="--accent:#ab47bc;">
+      <div class="card-accent"></div>
+      <div class="card-title">🏅 My Badges</div>
+      <div class="badges-row" id="badges-row"></div>
+    </div>
+
+    <!-- Chapter stats -->
+    <div class="card" style="--accent:var(--genesis-m);">
+      <div class="card-accent"></div>
+      <div class="card-title">📚 Reading Progress</div>
+      <div class="book-progress-detail" id="reading-progress-detail"></div>
+    </div>
+  </div>
+
+</div><!-- end screen-app -->
+
+<!-- ══════════ ADMIN SCREEN ══════════ -->
+<div class="screen" id="screen-admin" style="background:linear-gradient(135deg,#0f0c29,#1a1a4e);">
+  <div class="admin-bar">
+    <div class="admin-title">⚙️ Admin Dashboard — Scripture Journey</div>
+    <button class="btn btn-gold" onclick="exitAdmin()" style="padding:8px 18px;font-size:13px;">← Exit</button>
+  </div>
+  <div class="admin-body">
+    <div style="margin-bottom:20px;">
+      <div style="font-family:'Cinzel',serif;color:var(--gold);font-size:1rem;margin-bottom:4px;">Student Overview</div>
+      <div style="color:rgba(255,255,255,.6);font-size:13px;font-weight:700;" id="admin-summary-line">Loading…</div>
+    </div>
+
+    <!-- Search -->
+    <input class="text-input" id="admin-search" placeholder="🔍 Search by student name…" oninput="renderAdminTable()" style="max-width:340px;margin-bottom:16px;background:rgba(255,255,255,.08);border-color:var(--border);color:#fff;">
+
+    <div style="overflow-x:auto;border-radius:16px;border:1px solid var(--border);">
+      <table class="student-table" id="admin-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>🔥 Streak</th>
+            <th>⭐ Stars</th>
+            <th>Genesis</th>
+            <th>Exodus</th>
+            <th>Leviticus</th>
+            <th>Last Active</th>
+          </tr>
+        </thead>
+        <tbody id="admin-table-body"></tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:10px;color:rgba(255,255,255,.4);font-size:12px;font-weight:700;">Click a row to view detailed student progress</div>
+  </div>
+</div>
+
+<!-- Student Detail Modal -->
+<div class="modal-overlay" id="student-modal" style="display:none;" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-student-name">Student Detail</div>
+    <div class="stat-grid" id="modal-stats"></div>
+    <div style="font-family:'Cinzel',serif;font-size:12px;font-weight:700;color:var(--ink-light);margin-bottom:10px;">BOOK PROGRESS</div>
+    <div class="book-progress-detail" id="modal-book-progress"></div>
+    <div style="font-family:'Cinzel',serif;font-size:12px;font-weight:700;color:var(--ink-light);margin-bottom:10px;">RECENT ACTIVITY</div>
+    <div class="activity-log" id="modal-activity"></div>
+    <div style="margin-top:18px;text-align:right;">
+      <button class="btn btn-gold" onclick="document.getElementById('student-modal').style.display='none'">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Celebration overlay -->
+<div class="celebration" id="cel">
+  <div class="cel-box">
+    <div class="cel-emoji" id="cel-emoji">🌟</div>
+    <div class="cel-title" id="cel-title">Amazing!</div>
+    <div class="cel-sub" id="cel-sub">You earned stars!</div>
+    <button class="btn btn-gold" onclick="hideCel()">Keep Going! 🚀</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+//  CONSTANTS
+// ════════════════════════════════════════
+const ADMIN_PASS = "Teach2024";
+const STORAGE_KEY = "bible_journey_v2";
+
+const BOOKS = {
+  genesis:   { name:"Genesis",   emoji:"🌿", chapters:50, color:"var(--genesis)",   light:"var(--genesis-l)",   mid:"var(--genesis-m)"   },
+  exodus:    { name:"Exodus",    emoji:"🔥", chapters:40, color:"var(--exodus)",    light:"var(--exodus-l)",    mid:"var(--exodus-m)"    },
+  leviticus: { name:"Leviticus", emoji:"📿", chapters:27, color:"var(--leviticus)", light:"var(--leviticus-l)", mid:"var(--leviticus-m)" },
+};
+
+const CHAPTER_TITLES = {
+  genesis: {
+    1:"Creation — Light, Sky & Land",2:"Garden of Eden",3:"The First Sin",4:"Cain & Abel",
+    5:"Adam's Descendants",6:"Noah Finds Favour",7:"The Great Flood Begins",
+    8:"Waters Recede",9:"God's Covenant with Noah",10:"Nations of the Earth",
+    11:"Tower of Babel",12:"God Calls Abram",13:"Abram & Lot Separate",
+    14:"Lot Rescued",15:"God's Covenant with Abram",16:"Hagar & Ishmael",
+    17:"Covenant of Circumcision",18:"Three Visitors Appear",19:"Sodom & Gomorrah",
+    20:"Abraham & Abimelech",21:"Isaac is Born",22:"Abraham Tested",
+    23:"Sarah's Death & Burial",24:"Isaac Finds Rebekah",25:"Jacob & Esau Born",
+    26:"Isaac & Abimelech",27:"Jacob Receives the Blessing",28:"Jacob's Dream at Bethel",
+    29:"Jacob, Leah & Rachel",30:"Jacob's Many Children",31:"Jacob Leaves Laban",
+    32:"Jacob Wrestles with God",33:"Jacob Meets Esau",34:"Dinah",
+    35:"Return to Bethel",36:"Esau's Descendants",37:"Joseph's Coat & Dreams",
+    38:"Judah & Tamar",39:"Joseph in Potiphar's House",40:"The Prisoners' Dreams",
+    41:"Pharaoh's Dreams",42:"Joseph's Brothers in Egypt",43:"Second Journey to Egypt",
+    44:"The Silver Cup",45:"Joseph Reveals Himself",46:"Jacob Goes to Egypt",
+    47:"Israel Settles in Goshen",48:"Jacob Blesses Ephraim & Manasseh",
+    49:"Jacob's Blessings",50:"Jacob & Joseph's Death",
+  },
+  exodus: {
+    1:"Israelites Oppressed",2:"Birth & Flight of Moses",3:"The Burning Bush",
+    4:"Moses Returns to Egypt",5:"Pharaoh Refuses",6:"God's Promise Renewed",
+    7:"First Plague — Blood",8:"Frogs, Gnats & Flies",9:"Livestock, Boils & Hail",
+    10:"Locusts & Darkness",11:"Warning of the Final Plague",12:"The Passover",
+    13:"Consecration of Firstborn",14:"Crossing the Red Sea",15:"Song of Moses & Miriam",
+    16:"Manna & Quail in the Wilderness",17:"Water from the Rock",18:"Jethro's Visit",
+    19:"Arrival at Sinai",20:"The Ten Commandments",21:"Laws on Servants & Violence",
+    22:"Property & Social Laws",23:"Sabbath & Festival Laws",24:"Covenant Confirmed",
+    25:"Offerings for the Tabernacle",26:"The Tabernacle Curtains",27:"The Altar & Courtyard",
+    28:"Priestly Garments",29:"Consecration of Priests",30:"Altar of Incense",
+    31:"Craftsmen Called",32:"The Golden Calf",33:"God's Presence Restored",
+    34:"New Stone Tablets",35:"Sabbath & Tabernacle Gifts",36:"Building the Tabernacle",
+    37:"Making the Ark",38:"The Altar & Basin",39:"The Sacred Garments",
+    40:"The Tabernacle Set Up",
+  },
+  leviticus: {
+    1:"Burnt Offerings",2:"Grain Offerings",3:"Fellowship Offerings",
+    4:"Sin Offerings",5:"Guilt Offerings",6:"Laws on Offerings",
+    7:"More Offering Laws",8:"Ordination of Aaron & Sons",9:"Aaron's First Offerings",
+    10:"Nadab & Abihu's Sin",11:"Clean & Unclean Animals",12:"Purification after Childbirth",
+    13:"Skin Diseases",14:"Cleansing from Disease",15:"Bodily Discharges",
+    16:"Day of Atonement",17:"Blood & Sacrifice",18:"Unlawful Sexual Relations",
+    19:"The Holiness Code",20:"Punishments for Sin",21:"Rules for Priests",
+    22:"Priestly Offerings",23:"The Appointed Festivals",24:"Oil, Bread & Blasphemy",
+    25:"The Sabbath & Jubilee Year",26:"Blessings & Consequences",27:"Vows & Dedications",
+  }
+};
+
+const STREAK_TIERS = [
+  { days:1,  emoji:"🌱", name:"Seedling",       bonus:0  },
+  { days:3,  emoji:"🌿", name:"Growing Plant",  bonus:3  },
+  { days:7,  emoji:"🌳", name:"Strong Oak",     bonus:7  },
+  { days:14, emoji:"🌟", name:"Faithful Reader",bonus:14 },
+  { days:21, emoji:"🔥", name:"Burning Spirit", bonus:21 },
+  { days:30, emoji:"👑", name:"Bible Champion", bonus:30 },
+];
+
+const STAR_TIERS = [
+  { stars:5,   emoji:"🥉", name:"Bronze Scholar",   color:"#cd7f32" },
+  { stars:15,  emoji:"🥈", name:"Silver Scholar",   color:"#aaa9ad" },
+  { stars:30,  emoji:"🥇", name:"Gold Scholar",     color:"#c9a84c" },
+  { stars:60,  emoji:"💎", name:"Diamond Scholar",  color:"#6c63ff" },
+  { stars:100, emoji:"👑", name:"Scripture Master", color:"#e53935" },
+];
+
+const ALL_BADGES = [
+  { id:"first_read",   emoji:"📖", name:"First Word",       desc:"Read your first chapter" },
+  { id:"first_quiz",   emoji:"🎯", name:"Quiz Starter",     desc:"Complete your first quiz" },
+  { id:"gen_complete", emoji:"🌿", name:"Genesis Complete",  desc:"Read all 50 chapters of Genesis" },
+  { id:"exo_complete", emoji:"🔥", name:"Exodus Complete",  desc:"Read all 40 chapters of Exodus" },
+  { id:"lev_complete", emoji:"📿", name:"Leviticus Complete",desc:"Read all 27 chapters of Leviticus" },
+  { id:"streak_3",     emoji:"3️⃣", name:"3-Day Streak",     desc:"Read 3 days in a row" },
+  { id:"streak_7",     emoji:"7️⃣", name:"Week Warrior",     desc:"Read 7 days in a row" },
+  { id:"streak_30",    emoji:"🏆", name:"Month Master",     desc:"Read 30 days in a row" },
+  { id:"stars_30",     emoji:"⭐", name:"Star Collector",   desc:"Earn 30 stars from quizzes" },
+  { id:"stars_100",    emoji:"💫", name:"Star Champion",    desc:"Earn 100 stars from quizzes" },
+  { id:"perfect_quiz", emoji:"💯", name:"Perfect Score",    desc:"Get 5/5 on a quiz" },
+];
+
+// ════════════════════════════════════════
+//  STORAGE
+// ════════════════════════════════════════
+async function loadAllStudents() {
+  try {
+    const r = await window.storage.get(STORAGE_KEY);
+    return r ? JSON.parse(r.value) : {};
+  } catch { return {}; }
+}
+async function saveAllStudents(data) {
+  try { await window.storage.set(STORAGE_KEY, JSON.stringify(data)); } catch {}
+}
+
+// ════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════
+let allStudents = {};
+let currentStudent = null; // name key
+let SD = null; // current student data
+
+function getSD() { return allStudents[currentStudent]; }
+
+function defaultStudentData(name) {
+  return {
+    name,
+    stars: 0,
+    currentStreak: 0,
+    longestStreak: 0,
+    lastReadDate: null,
+    readingDays: [], // array of "YYYY-MM-DD" strings
+    chaptersRead: { genesis: [], exodus: [], leviticus: [] },
+    chaptersQuizzed: { genesis: [], exodus: [], leviticus: [] },
+    quizHistory: [], // {book, chapter, score, total, date}
+    badges: [],
+    activity: [], // {text, date}
+    joinDate: todayStr(),
+  };
+}
+
+function todayStr() {
+  return new Date().toISOString().slice(0,10);
+}
+
+function daysBetween(a, b) {
+  if(!a || !b) return null;
+  return Math.round((new Date(b) - new Date(a)) / 86400000);
+}
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+window.addEventListener('load', async () => {
+  buildStarfield();
+  allStudents = await loadAllStudents();
+});
+
+function buildStarfield() {
+  const sf = document.getElementById('starfield');
+  for(let i=0;i<90;i++){
+    const s=document.createElement('div'); s.className='star';
+    const sz=Math.random()*2.5+.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*5}s;animation-delay:${Math.random()*5}s;`;
+    sf.appendChild(s);
+  }
+}
+
+// ════════════════════════════════════════
+//  LOGIN
+// ════════════════════════════════════════
+function showAdminLogin() {
+  const f = document.getElementById('admin-form');
+  f.style.display = f.style.display==='none' ? 'block' : 'none';
+}
+
+function checkAdmin() {
+  const p = document.getElementById('admin-pass').value;
+  if(p === ADMIN_PASS) {
+    showScreen('admin');
+    loadAdminPanel();
+  } else {
+    showError("Incorrect password. Try again.");
+  }
+}
+
+async function startApp() {
+  const nameEl = document.getElementById('login-name');
+  const name = nameEl.value.trim();
+  if(!name) { showError("Please enter your name!"); return; }
+
+  currentStudent = name.toLowerCase().replace(/\s+/g,' ');
+  allStudents = await loadAllStudents();
+
+  if(!allStudents[currentStudent]) {
+    allStudents[currentStudent] = defaultStudentData(name);
+    await saveAllStudents(allStudents);
+  }
+
+  SD = allStudents[currentStudent];
+
+  // Update streak on login
+  updateStreakOnLogin();
+
+  // Render UI
+  document.getElementById('tb-name').textContent = SD.name.split(' ')[0];
+  document.getElementById('tb-avatar').textContent = SD.name[0].toUpperCase();
+  refreshTopBar();
+  renderJourneyGrids();
+  renderAwards();
+  showScreen('app');
+  switchTab('journey');
+}
+
+function updateStreakOnLogin() {
+  const today = todayStr();
+  const last = SD.lastReadDate;
+  const diff = daysBetween(last, today);
+  if(diff === null || diff > 1) {
+    // streak broken or never started (don't reset if diff===0, same day)
+    if(diff > 1) SD.currentStreak = 0;
+  }
+  // Don't advance streak on login, only on reading
+}
+
+function showError(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(()=>{ el.style.display='none'; }, 3000);
+}
+
+// ════════════════════════════════════════
+//  SCREENS & TABS
+// ════════════════════════════════════════
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  if(tab==='awards') renderAwards();
+}
+
+// ════════════════════════════════════════
+//  JOURNEY GRIDS
+// ════════════════════════════════════════
+let openBook = null;
+
+function toggleBook(book) {
+  const grid = document.getElementById('grid-'+book);
+  const arrow = document.getElementById(book.slice(0,3)+'-arrow');
+  if(openBook && openBook !== book) {
+    document.getElementById('grid-'+openBook).style.display='none';
+    const ob=openBook.slice(0,3); document.getElementById(ob+'-arrow').textContent='▶';
+  }
+  if(openBook===book) {
+    grid.style.display='none'; arrow.textContent='▶'; openBook=null;
+  } else {
+    grid.style.display='block'; arrow.textContent='▼'; openBook=book;
+    renderChapterGrid(book);
+  }
+}
+
+function renderChapterGrid(book) {
+  const sd = getSD();
+  const info = BOOKS[book];
+  const grid = document.getElementById('chgrid-'+book);
+  const titles = CHAPTER_TITLES[book];
+  let html = '';
+  for(let i=1; i<=info.chapters; i++){
+    const read    = sd.chaptersRead[book].includes(i);
+    const quizzed = sd.chaptersQuizzed[book].includes(i);
+    let cls='ch-btn';
+    let ico='', style='';
+    if(quizzed) { cls+=' quizzed'; ico='⭐'; style=`--bcolor:${info.color};--blight:${info.light};`; }
+    else if(read) { cls+=' read'; ico='✔'; style=`--bcolor:${info.color};--blight:${info.light};`; }
+    html+=`<div class="${cls}" style="${style}" title="${titles[i]||'Chapter '+i}" onclick="openChapter('${book}',${i})">
+      <span class="ch-num">${i}</span>
+      <span class="ch-ico">${ico||'○'}</span>
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function openChapter(book, ch) {
+  // Switch to Read tab with this chapter loaded
+  document.getElementById('read-book').value = book;
+  currentReadChapter = ch;
+  updateReadChLabel();
+  switchTab('read');
+  chapterLoaded = false;
+  document.getElementById('story-box').innerHTML = `<span style="color:#bbb;font-weight:700;">Press "Read This Chapter" to load the summary!</span>`;
+  document.getElementById('mark-read-btn').style.display='none';
+  document.getElementById('go-quiz-btn').style.display='none';
+  document.getElementById('read-badge-row').style.display='none';
+  const titles = CHAPTER_TITLES[book];
+  document.getElementById('ch-title-display').textContent = titles[ch] ? `"${titles[ch]}"` : '';
+}
+
+function updateBookProgress() {
+  const sd = getSD();
+  ['genesis','exodus','leviticus'].forEach(b => {
+    const total = BOOKS[b].chapters;
+    const done = sd.chaptersRead[b].length;
+    const pct = Math.round(done/total*100);
+    const key = b.slice(0,3);
+    document.getElementById(key+'-prog-text').textContent = `${done} of ${total} chapters`;
+    document.getElementById(key+'-prog-fill').style.width = pct+'%';
+  });
+}
+
+function renderJourneyGrids() {
+  updateBookProgress();
+}
+
+// ════════════════════════════════════════
+//  READ TAB
+// ════════════════════════════════════════
+let currentReadChapter = 1;
+let chapterLoaded = false;
+
+function onReadBookChange() {
+  currentReadChapter = 1;
+  updateReadChLabel();
+  document.getElementById('story-box').innerHTML=`<span style="color:#bbb;font-weight:700;">Press "Read This Chapter"!</span>`;
+  document.getElementById('mark-read-btn').style.display='none';
+  document.getElementById('go-quiz-btn').style.display='none';
+  document.getElementById('read-badge-row').style.display='none';
+  chapterLoaded = false;
+  const b = document.getElementById('read-book').value;
+  const titles = CHAPTER_TITLES[b];
+  document.getElementById('ch-title-display').textContent = titles[currentReadChapter] ? `"${titles[currentReadChapter]}"` : '';
+}
+
+function updateReadChLabel() {
+  const book = document.getElementById('read-book').value;
+  const max = BOOKS[book].chapters;
+  currentReadChapter = Math.max(1, Math.min(currentReadChapter, max));
+  document.getElementById('read-ch-label').textContent = `Chapter ${currentReadChapter}`;
+  const titles = CHAPTER_TITLES[book];
+  document.getElementById('ch-title-display').textContent = titles[currentReadChapter] ? `"${titles[currentReadChapter]}"` : '';
+}
+
+function changeChapter(dir) {
+  currentReadChapter += dir;
+  updateReadChLabel();
+  chapterLoaded = false;
+  document.getElementById('story-box').innerHTML=`<span style="color:#bbb;font-weight:700;">Press "Read This Chapter"!</span>`;
+  document.getElementById('mark-read-btn').style.display='none';
+  document.getElementById('go-quiz-btn').style.display='none';
+  document.getElementById('read-badge-row').style.display='none';
+}
+
+async function loadChapterSummary() {
+  const book = document.getElementById('read-book').value;
+  const ch = currentReadChapter;
+  const info = BOOKS[book];
+  const chTitle = CHAPTER_TITLES[book][ch] || `Chapter ${ch}`;
+  const box = document.getElementById('story-box');
+  const btn = document.getElementById('read-load-btn');
+  box.innerHTML=''; box.classList.add('loading'); btn.disabled=true;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        system:`You are a warm, engaging Bible teacher for children aged 8-14. Summarize Bible chapters based on the NRSV (New Revised Standard Version) Bible text. Structure your response as:
+1. A brief engaging intro (1-2 sentences)
+2. A "📖 Key Verse (NRSV):" section with 1-2 short NRSV verses (keep each under 30 words)
+3. "📚 What Happened:" — 3-4 bullet points summarizing the chapter events
+4. "💡 God's Lesson:" — 1-2 sentences on the spiritual meaning for kids
+Keep the language age-appropriate and exciting. Do not reproduce large passages.`,
+        messages:[{role:"user",content:`Summarize ${info.name} Chapter ${ch} — "${chTitle}" from the NRSV Bible for children aged 8-14.`}]
+      })
+    });
+    const data = await res.json();
+    box.classList.remove('loading');
+    const text = data.content?.[0]?.text || "Could not load. Please try again.";
+    box.innerHTML = text.replace(/\n/g,'<br>').replace(/•/g,'•');
+    chapterLoaded = true;
+    btn.disabled = false;
+
+    // Check if already read
+    const sd = getSD();
+    const alreadyRead = sd.chaptersRead[book].includes(ch);
+    const alreadyQuizzed = sd.chaptersQuizzed[book].includes(ch);
+
+    if(!alreadyRead) {
+      document.getElementById('mark-read-btn').style.display='inline-flex';
+    } else {
+      document.getElementById('read-badge-row').style.display='block';
+      document.getElementById('read-badge-content').innerHTML = alreadyQuizzed
+        ? `⭐ Chapter ${ch} read & quizzed!`
+        : `✅ Chapter ${ch} already marked as read!`;
+    }
+    document.getElementById('go-quiz-btn').style.display='inline-flex';
+
+  } catch(e) {
+    box.classList.remove('loading');
+    box.textContent = "Oops! Couldn't load. Please try again.";
+    btn.disabled=false;
+  }
+}
+
+async function markRead() {
+  const book = document.getElementById('read-book').value;
+  const ch = currentReadChapter;
+  const sd = getSD();
+  if(sd.chaptersRead[book].includes(ch)) return;
+
+  sd.chaptersRead[book].push(ch);
+  addStars(2);
+  logActivity(`📖 Read ${BOOKS[book].name} Ch.${ch}`);
+  updateReadingStreak();
+  checkBookComplete(book);
+  checkBadge('first_read');
+  await saveAllStudents(allStudents);
+
+  document.getElementById('mark-read-btn').style.display='none';
+  document.getElementById('read-badge-row').style.display='block';
+  document.getElementById('read-badge-content').innerHTML=`✅ Great job! ${BOOKS[book].name} Chapter ${ch} marked as read! +2⭐`;
+  updateBookProgress();
+  if(openBook===book) renderChapterGrid(book);
+  refreshTopBar();
+  celebrate('📖', 'Chapter Read!', `${BOOKS[book].name} Ch.${ch} — +2 ⭐ Stars!`);
+}
+
+function goToQuiz() {
+  const book = document.getElementById('read-book').value;
+  document.getElementById('quiz-book').value = book;
+  currentQuizChapter = currentReadChapter;
+  document.getElementById('quiz-ch-label').textContent = `Chapter ${currentQuizChapter}`;
+  switchTab('quiz');
+}
+
+// ════════════════════════════════════════
+//  STREAK
+// ════════════════════════════════════════
+function updateReadingStreak() {
+  const sd = getSD();
+  const today = todayStr();
+  if(sd.readingDays.includes(today)) return; // already counted today
+  sd.readingDays.push(today);
+  sd.readingDays = sd.readingDays.slice(-60); // keep last 60 days
+
+  const last = sd.lastReadDate;
+  const diff = daysBetween(last, today);
+
+  if(diff === 1) {
+    sd.currentStreak++;
+  } else if(diff === null || diff > 1) {
+    sd.currentStreak = 1;
+  }
+  // diff===0 means same day, don't change streak
+
+  sd.lastReadDate = today;
+  if(sd.currentStreak > sd.longestStreak) sd.longestStreak = sd.currentStreak;
+
+  // Streak milestone badges & bonuses
+  if(sd.currentStreak===3)  { checkBadge('streak_3');  addStars(3);  }
+  if(sd.currentStreak===7)  { checkBadge('streak_7');  addStars(7);  }
+  if(sd.currentStreak===30) { checkBadge('streak_30'); addStars(30); }
+}
+
+// ════════════════════════════════════════
+//  QUIZ
+// ════════════════════════════════════════
+let currentQuizChapter = 1;
+let quizAnswered = false;
+let quizData = null;
+let quizQuestionIndex = 0;
+let quizResults = [];
+const QUIZ_TOTAL = 5;
+
+function changeQuizChapter(dir) {
+  const book = document.getElementById('quiz-book').value;
+  currentQuizChapter = Math.max(1, Math.min(currentQuizChapter+dir, BOOKS[book].chapters));
+  document.getElementById('quiz-ch-label').textContent=`Chapter ${currentQuizChapter}`;
+  document.getElementById('quiz-area').innerHTML=`<div style="text-align:center;padding:20px;color:var(--ink-light);font-weight:700;">Press Start Quiz!</div>`;
+}
+
+async function startQuiz() {
+  const book = document.getElementById('quiz-book').value;
+  const ch = currentQuizChapter;
+  const chTitle = CHAPTER_TITLES[book][ch] || `Chapter ${ch}`;
+  const info = BOOKS[book];
+
+  document.getElementById('quiz-start-btn').disabled=true;
+  document.getElementById('quiz-area').innerHTML=`<div class="story-box loading" style="height:100px;"></div>`;
+  quizResults=[];
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        system:`You create Bible quiz questions for children aged 8-14, based strictly on the NRSV Bible text.
+Return ONLY valid JSON — no other text, no markdown fences.
+Format: {"questions":[{"q":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correct":0,"explain":"1-2 sentences kid-friendly"},...]}
+Generate exactly 5 questions. "correct" is the 0-based index of the right answer.`,
+        messages:[{role:"user",content:`Create 5 quiz questions about ${info.name} Chapter ${ch} — "${chTitle}" based on the NRSV Bible. Questions should be appropriate for children aged 8-14.`}]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content?.[0]?.text||'';
+    const clean = raw.replace(/```json|```/g,'').trim();
+    quizData = JSON.parse(clean);
+    quizQuestionIndex = 0;
+    renderQuizQuestion(book, ch);
+  } catch(e) {
+    document.getElementById('quiz-area').innerHTML=`<div style="text-align:center;padding:20px;color:#c62828;font-weight:700;">Couldn't load quiz. Try again!</div>`;
+    document.getElementById('quiz-start-btn').disabled=false;
+  }
+}
+
+function renderQuizQuestion(book, ch) {
+  const q = quizData.questions[quizQuestionIndex];
+  const answered = false;
+  const dotsHtml = Array.from({length:QUIZ_TOTAL},(_,i)=>`<div class="score-dot ${i<quizResults.length?'done '+(quizResults[i]?'correct':'wrong'):''}"></div>`).join('');
+  document.getElementById('quiz-area').innerHTML=`
+    <div class="score-line">${dotsHtml}</div>
+    <div style="font-size:12px;font-weight:800;color:var(--ink-light);margin-bottom:10px;">Question ${quizQuestionIndex+1} of ${QUIZ_TOTAL}</div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-opts" id="qopts">
+      ${q.options.map((o,i)=>`<button class="quiz-opt" onclick="answerQ(${i},'${book}',${ch})" id="qo-${i}">${o}</button>`).join('')}
+    </div>
+    <div class="quiz-fb" id="qfb"></div>
+    <div id="qnext" style="display:none;margin-top:14px;"></div>
+  `;
+}
+
+async function answerQ(idx, book, ch) {
+  const q = quizData.questions[quizQuestionIndex];
+  document.querySelectorAll('.quiz-opt').forEach(o=>o.disabled=true);
+  const correct = q.correct;
+  const isCorrect = idx===correct;
+  quizResults.push(isCorrect);
+  document.getElementById(`qo-${idx}`).classList.add(isCorrect?'correct':'wrong');
+  if(!isCorrect) document.getElementById(`qo-${correct}`).classList.add('correct');
+  const fb = document.getElementById('qfb');
+  fb.className='quiz-fb show '+(isCorrect?'correct':'wrong');
+  fb.textContent=(isCorrect?'✅ Correct! ':'❌ Not quite! ')+q.explain;
+  if(isCorrect) addStars(1);
+
+  const nextDiv = document.getElementById('qnext');
+  if(quizQuestionIndex < QUIZ_TOTAL-1) {
+    nextDiv.innerHTML=`<button class="btn btn-gold" onclick="nextQuestion('${book}',${ch})">Next Question ›</button>`;
+  } else {
+    nextDiv.innerHTML=`<button class="btn btn-gold" onclick="finishQuiz('${book}',${ch})">See Results 🏁</button>`;
+  }
+  nextDiv.style.display='block';
+}
+
+function nextQuestion(book, ch) {
+  quizQuestionIndex++;
+  renderQuizQuestion(book, ch);
+}
+
+async function finishQuiz(book, ch) {
+  const score = quizResults.filter(Boolean).length;
+  const sd = getSD();
+  sd.quizHistory.push({book, chapter:ch, score, total:QUIZ_TOTAL, date:todayStr()});
+  if(!sd.chaptersQuizzed[book].includes(ch)) sd.chaptersQuizzed[book].push(ch);
+  logActivity(`🧩 Quizzed ${BOOKS[book].name} Ch.${ch} — ${score}/${QUIZ_TOTAL}`);
+  checkBadge('first_quiz');
+  if(score===QUIZ_TOTAL) checkBadge('perfect_quiz');
+  if(sd.stars>=30) checkBadge('stars_30');
+  if(sd.stars>=100) checkBadge('stars_100');
+  await saveAllStudents(allStudents);
+  if(openBook===book) renderChapterGrid(book);
+  refreshTopBar();
+  document.getElementById('quiz-start-btn').disabled=false;
+
+  const emoji = score>=4?'🌟':score>=3?'⭐':'📖';
+  document.getElementById('quiz-area').innerHTML=`
+    <div style="text-align:center;padding:20px;">
+      <div style="font-size:56px;margin-bottom:12px;">${emoji}</div>
+      <div style="font-family:'Cinzel',serif;font-size:1.2rem;font-weight:700;color:var(--ink);margin-bottom:8px;">Quiz Complete!</div>
+      <div style="font-size:2rem;font-weight:900;color:var(--ink);">${score} / ${QUIZ_TOTAL}</div>
+      <div style="font-size:14px;font-weight:700;color:var(--ink-light);margin-top:6px;">${BOOKS[book].name} Chapter ${ch}</div>
+      <div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="startQuiz()">Try Again</button>
+        <button class="btn btn-genesis" onclick="switchTab('journey')">View Journey 🗺️</button>
+      </div>
+    </div>`;
+
+  celebrate(emoji, `${score}/${QUIZ_TOTAL} Stars!`, `You earned ${score} ⭐ from this quiz!`);
+}
+
+// ════════════════════════════════════════
+//  AWARDS
+// ════════════════════════════════════════
+function renderAwards() {
+  const sd = getSD();
+  document.getElementById('aw-streak').textContent = sd.currentStreak;
+  document.getElementById('aw-stars').textContent = sd.stars;
+
+  // Streak tier
+  let tier = STREAK_TIERS[0];
+  for(const t of STREAK_TIERS) { if(sd.currentStreak>=t.days) tier=t; }
+  document.getElementById('streak-tier-display').innerHTML=`${tier.emoji} ${tier.name}`;
+  document.getElementById('streak-badge-pill').textContent=`🔥 ${sd.currentStreak} days`;
+
+  // Star tier
+  let stier = STAR_TIERS[0];
+  for(const t of STAR_TIERS) { if(sd.stars>=t.stars) stier=t; }
+  document.getElementById('star-badge-pill').textContent=`⭐ ${sd.stars} stars`;
+
+  // Streak calendar (last 7 days)
+  const cal = document.getElementById('streak-calendar');
+  const today = new Date();
+  const days=['S','M','T','W','T','F','S'];
+  let calHtml='';
+  for(let i=6;i>=0;i--){
+    const d=new Date(today); d.setDate(d.getDate()-i);
+    const ds=d.toISOString().slice(0,10);
+    const filled=sd.readingDays.includes(ds);
+    const dow=days[d.getDay()];
+    calHtml+=`<div class="streak-day ${filled?'filled':'empty'}">
+      <div class="sd-label">${dow}</div>
+      <div class="sd-dot"></div>
+    </div>`;
+  }
+  cal.innerHTML=calHtml;
+
+  // Streak milestones
+  const sm = document.getElementById('streak-milestones');
+  sm.innerHTML=STREAK_TIERS.map(t=>{
+    const achieved=sd.currentStreak>=t.days||sd.longestStreak>=t.days;
+    return `<div class="star-tier ${achieved?'achieved':''}">
+      <div class="tier-icon">${t.emoji}</div>
+      <div class="tier-info">
+        <div class="tier-name">${t.name}</div>
+        <div class="tier-req">${t.days} days streak${t.bonus?` · +${t.bonus}⭐ bonus`:''}</div>
+      </div>
+      ${achieved?'<div class="tier-check">✅</div>':''}
+    </div>`;
+  }).join('');
+
+  // Star tiers
+  const st = document.getElementById('star-tiers');
+  st.innerHTML=STAR_TIERS.map(t=>{
+    const achieved=sd.stars>=t.stars;
+    return `<div class="star-tier ${achieved?'achieved':''}">
+      <div class="tier-icon">${t.emoji}</div>
+      <div class="tier-info">
+        <div class="tier-name">${t.name}</div>
+        <div class="tier-req">${t.stars} stars needed</div>
+      </div>
+      ${achieved?'<div class="tier-check">✅</div>':''}
+    </div>`;
+  }).join('');
+
+  // Badges
+  const br=document.getElementById('badges-row');
+  br.innerHTML=ALL_BADGES.map(b=>{
+    const earned=sd.badges.includes(b.id);
+    return `<div class="badge-item ${earned?'earned':'locked'}" title="${b.desc}">
+      <div class="bi-icon">${earned?b.emoji:'🔒'}</div>
+      <div class="bi-name">${b.name}</div>
+    </div>`;
+  }).join('');
+
+  // Reading progress
+  const rpd=document.getElementById('reading-progress-detail');
+  rpd.innerHTML=Object.entries(BOOKS).map(([k,b])=>{
+    const sd2=getSD();
+    const done=sd2.chaptersRead[k].length;
+    const total=b.chapters;
+    const pct=total>0?Math.round(done/total*100):0;
+    return `<div class="bpd-row">
+      <div class="bpd-name">${b.emoji} ${b.name}</div>
+      <div class="bpd-bar"><div class="bpd-fill" style="width:${pct}%;background:${b.mid};"></div></div>
+      <div class="bpd-pct" style="color:var(--ink-light);">${done}/${total}</div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════
+function addStars(n) {
+  const sd=getSD(); sd.stars+=n;
+}
+
+function refreshTopBar() {
+  const sd=getSD();
+  document.getElementById('tb-streak').textContent=sd.currentStreak;
+  document.getElementById('tb-stars').textContent=sd.stars;
+}
+
+function logActivity(text) {
+  const sd=getSD();
+  sd.activity.unshift({text, date:todayStr()});
+  sd.activity=sd.activity.slice(0,30);
+}
+
+function checkBadge(id) {
+  const sd=getSD();
+  if(sd.badges.includes(id)) return;
+  sd.badges.push(id);
+  const def=ALL_BADGES.find(b=>b.id===id);
+  if(def) setTimeout(()=>celebrate(def.emoji,'Badge Unlocked!',def.name+' — '+def.desc),800);
+}
+
+function checkBookComplete(book) {
+  const sd=getSD();
+  const total=BOOKS[book].chapters;
+  if(sd.chaptersRead[book].length===total) {
+    const bid=book.slice(0,3)+'_complete';
+    checkBadge(bid);
+    addStars(10);
+    logActivity(`🎉 Completed all of ${BOOKS[book].name}!`);
+  }
+}
+
+// ════════════════════════════════════════
+//  CELEBRATION
+// ════════════════════════════════════════
+let celTimer=null;
+function celebrate(emoji,title,sub) {
+  document.getElementById('cel-emoji').textContent=emoji;
+  document.getElementById('cel-title').textContent=title;
+  document.getElementById('cel-sub').textContent=sub;
+  document.getElementById('cel').classList.add('show');
+  spawnConfetti();
+  if(celTimer) clearTimeout(celTimer);
+  celTimer=setTimeout(hideCel,4000);
+}
+function hideCel(){ document.getElementById('cel').classList.remove('show'); }
+function spawnConfetti(){
+  const C=['#f0c040','#388e3c','#f59e0b','#3949ab','#e53935','#ab47bc','#00bcd4'];
+  for(let i=0;i<35;i++){
+    setTimeout(()=>{
+      const d=document.createElement('div'); d.className='confetti';
+      d.style.cssText=`left:${15+Math.random()*70}%;top:-12px;background:${C[i%C.length]};width:${7+Math.random()*9}px;height:${7+Math.random()*9}px;border-radius:${Math.random()>0.5?'50%':'3px'};animation-delay:${Math.random()*0.6}s;`;
+      document.body.appendChild(d);
+      setTimeout(()=>d.remove(),2500);
+    },i*35);
+  }
+}
+
+// ════════════════════════════════════════
+//  ADMIN
+// ════════════════════════════════════════
+async function loadAdminPanel() {
+  allStudents = await loadAllStudents();
+  renderAdminTable();
+  const count = Object.keys(allStudents).length;
+  const totalChaps = Object.values(allStudents).reduce((a,s)=>{
+    return a+s.chaptersRead.genesis.length+s.chaptersRead.exodus.length+s.chaptersRead.leviticus.length;
+  },0);
+  document.getElementById('admin-summary-line').textContent=
+    `${count} student${count!==1?'s':''} registered · ${totalChaps} total chapters read`;
+}
+
+function renderAdminTable() {
+  const search=(document.getElementById('admin-search').value||'').toLowerCase();
+  const tbody=document.getElementById('admin-table-body');
+  const students=Object.values(allStudents).filter(s=>s.name.toLowerCase().includes(search));
+
+  if(students.length===0){
+    tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:24px;color:rgba(255,255,255,.4);font-size:13px;">No students found</td></tr>`;
+    return;
+  }
+
+  // Sort by stars desc
+  students.sort((a,b)=>b.stars-a.stars);
+
+  tbody.innerHTML=students.map(s=>{
+    const genPct=Math.round(s.chaptersRead.genesis.length/50*100);
+    const exoPct=Math.round(s.chaptersRead.exodus.length/40*100);
+    const levPct=Math.round(s.chaptersRead.leviticus.length/27*100);
+    const key=s.name.toLowerCase().replace(/\s+/g,' ');
+    return `<tr onclick="openStudentModal('${key}')">
+      <td><strong style="color:#fff;">${s.name}</strong><br><span style="color:rgba(255,255,255,.4);font-size:11px;">Joined ${s.joinDate||'—'}</span></td>
+      <td><span style="color:#ff7043;font-size:18px;">🔥 ${s.currentStreak}</span><br><span style="color:rgba(255,255,255,.4);font-size:11px;">Best: ${s.longestStreak}</span></td>
+      <td><span style="color:var(--gold-bright);font-size:18px;">⭐ ${s.stars}</span></td>
+      <td><div style="font-size:13px;">${s.chaptersRead.genesis.length}/50</div>
+          <div class="prog-mini"><div class="prog-mini-fill" style="width:${genPct}%;background:#388e3c;"></div></div></td>
+      <td><div style="font-size:13px;">${s.chaptersRead.exodus.length}/40</div>
+          <div class="prog-mini"><div class="prog-mini-fill" style="width:${exoPct}%;background:#f59e0b;"></div></div></td>
+      <td><div style="font-size:13px;">${s.chaptersRead.leviticus.length}/27</div>
+          <div class="prog-mini"><div class="prog-mini-fill" style="width:${levPct}%;background:#3949ab;"></div></div></td>
+      <td><span style="color:rgba(255,255,255,.7);">${s.lastReadDate||'Never'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function openStudentModal(key) {
+  const s=allStudents[key];
+  if(!s) return;
+  document.getElementById('modal-student-name').textContent=`📖 ${s.name}`;
+  document.getElementById('student-modal').style.display='flex';
+
+  // Stats
+  const totalRead=s.chaptersRead.genesis.length+s.chaptersRead.exodus.length+s.chaptersRead.leviticus.length;
+  const totalQuizzed=s.chaptersQuizzed.genesis.length+s.chaptersQuizzed.exodus.length+s.chaptersQuizzed.leviticus.length;
+  const totalPerfect=s.quizHistory.filter(q=>q.score===q.total).length;
+  document.getElementById('modal-stats').innerHTML=`
+    <div class="stat-box"><div class="sv">${totalRead}</div><div class="sl">Chapters Read</div></div>
+    <div class="stat-box"><div class="sv">${s.currentStreak}🔥</div><div class="sl">Current Streak</div></div>
+    <div class="stat-box"><div class="sv">${s.stars}⭐</div><div class="sl">Total Stars</div></div>
+    <div class="stat-box"><div class="sv">${totalQuizzed}</div><div class="sl">Quizzes Done</div></div>
+    <div class="stat-box"><div class="sv">${totalPerfect}</div><div class="sl">Perfect Quizzes</div></div>
+    <div class="stat-box"><div class="sv">${s.badges.length}</div><div class="sl">Badges</div></div>
+  `;
+
+  // Book progress
+  document.getElementById('modal-book-progress').innerHTML=Object.entries(BOOKS).map(([k,b])=>{
+    const done=s.chaptersRead[k].length;
+    const total=b.chapters;
+    const pct=Math.round(done/total*100);
+    return `<div class="bpd-row">
+      <div class="bpd-name">${b.emoji} ${b.name}</div>
+      <div class="bpd-bar"><div class="bpd-fill" style="width:${pct}%;background:${b.mid};"></div></div>
+      <div class="bpd-pct">${done}/${total}</div>
+    </div>`;
+  }).join('');
+
+  // Activity log
+  const acts=s.activity.slice(0,15);
+  document.getElementById('modal-activity').innerHTML=acts.length
+    ? acts.map(a=>`<div class="act-item"><span style="color:var(--ink);">${a.text}</span><span style="margin-left:auto;color:#aaa;">${a.date}</span></div>`).join('')
+    : '<div style="color:#aaa;font-size:13px;padding:8px;">No activity yet.</div>';
+}
+
+function closeModal(e) {
+  if(e.target===document.getElementById('student-modal'))
+    document.getElementById('student-modal').style.display='none';
+}
+
+function exitAdmin() {
+  showScreen('login');
+  document.getElementById('login-name').value='';
+  document.getElementById('admin-pass').value='';
+  document.getElementById('admin-form').style.display='none';
+}
+</script>
+</body>
+</html>
